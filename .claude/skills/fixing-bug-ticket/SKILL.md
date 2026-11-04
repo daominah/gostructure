@@ -17,6 +17,8 @@ Replace with the user's available tools.
 
 At the start, create `<ticket>-<short-description>.md` in the current working directory.
 This file captures the report, root cause, plan, and checklist throughout the workflow.
+It is a local doc: never commit it.
+The pull request and Linear descriptions carry its parts worth publishing.
 Structure it as:
 
 1. **Report** (Step 1): affected services, steps to reproduce, scope
@@ -105,7 +107,7 @@ not a ticket. Read the repo top-down before asking anything, then reproduce:
 - Persist the plan in the working doc.
 - Get user approval before proceeding.
 
-## Step 4: Create branch and open draft PR with working doc
+## Step 4: Create branch and open draft PR
 
 The PR is the container all subsequent commits land into.
 Opening it now (before any code) lets teammates review the plan and
@@ -113,10 +115,12 @@ gives the user a single URL to track from any machine.
 
 - Create a new branch named `<ticket>-<short-description>`,
   including the ticket number for traceability.
-- Commit the working doc as the first commit.
+- Make an empty first commit (`git commit --allow-empty`),
+  so GitHub can open the PR before any code exists.
 - Push the branch.
 - Open a **draft PR** with the plan summarized in the description
-  (and the working doc linked or quoted) plus a test plan checklist.
+  plus a progress checklist of the planned steps and a test plan checklist,
+  following the `pr-description` skill.
   If `gh` lacks access to the repo, use the `github-api-fallback-for-gh` skill.
 - Linear: add a comment with the draft PR link.
 - Slack: share the draft PR link in the bug thread.
@@ -227,7 +231,9 @@ except that it collects the before and after deploy stats itself (read-only quer
 
 - Slack: draft a reply in the bug thread with the release version
   and request the reporter to check if the fix works as expected.
-- Linear: append a resolution summary
-  (root cause, PR link, release version, deployment status, stats comparison)
-  to the issue description. Move the issue to "Done".
+- Linear: add a "Resolution" section to the issue description with the final state
+  (root cause, PR link, release version, deployment status, stats comparison),
+  and drop the sections now obsolete (answered questions, rejected options).
+  Move the issue to "Done".
 - Schedule a post-mortem if the bug was severe.
+- Ask the user before deleting the local working doc: they may still need it.

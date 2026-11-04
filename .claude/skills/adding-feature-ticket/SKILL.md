@@ -22,6 +22,8 @@ Replace with the user's available tools.
 
 At the start, create `<ticket>-<short-description>.md` in the current working directory.
 It carries the request, our findings, and the design through the workflow.
+It is a local doc: never commit it.
+The pull request and Linear descriptions carry its parts worth publishing.
 
 Order it for a reader who has not seen the ticket, from the highest level down.
 Use only the sections that have content; delete the rest instead of leaving a placeholder.
@@ -190,7 +192,7 @@ This is the key artifact the user reviews carefully.
 - Persist the design in the working doc.
 - Get user approval before moving to the detailed plan.
 
-## Step 5: Create branch and open draft PR with working doc
+## Step 5: Create branch and open draft PR
 
 The PR is the container all subsequent commits land into.
 Opening it now (before any code) lets teammates review the design and
@@ -198,10 +200,12 @@ gives the user a single URL to track from any machine.
 
 - Create a new branch named `<ticket>-<short-description>`,
   including the ticket number for traceability.
-- Commit the working doc (Steps 1-4 content) as the first commit.
+- Make an empty first commit (`git commit --allow-empty`),
+  so GitHub can open the PR before any code exists.
 - Push the branch.
 - Open a **draft PR** with the high-level design from Step 4 in the description
-  (and the working doc linked or quoted) plus a test plan checklist.
+  plus a progress checklist of the planned steps and a test plan checklist,
+  following the `pr-description` skill.
   If `gh` lacks access to the repo, use the `github-api-fallback-for-gh` skill.
 - Linear: add a comment with the draft PR link.
 - Slack: share the draft PR link in the feature thread.
@@ -219,7 +223,7 @@ The user may skim or edit this, but not as carefully as the high-level design.
 - Append the plan to the end of the working doc with a note:
   "This section has not been reviewed with the same rigor as the high-level design.
   Verify details before relying on them."
-- Commit and push the updated working doc so the draft PR reflects the plan.
+- Update the draft PR description with a summary of the plan.
 
 ## Step 7: Write tests first (red)
 
@@ -347,6 +351,9 @@ The user may skim or edit this, but not as carefully as the high-level design.
 
 - Slack: draft a reply in the feature thread with the release version
   and confirm the feature is live.
-- Linear: append an implementation summary to the issue description
+- Linear: add a "Resolution" section to the issue description with the final state
   (design decisions, PR link, release version, deployment status,
-  config changes needed, stats comparison) and move the issue to "Done".
+  config changes needed, stats comparison),
+  drop the sections now obsolete (answered questions, rejected options),
+  and move the issue to "Done".
+- Ask the user before deleting the local working doc: they may still need it.
