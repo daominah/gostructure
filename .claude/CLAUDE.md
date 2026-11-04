@@ -44,6 +44,14 @@ keep each paragraph and each bullet on one line (let it soft-wrap).
 For large or complex PRs (cross-repo, customer-critical, etc.),
 load skill `pr-description` for the full structure template.
 
+# Release Version
+
+Follow semantic versioning `v{MAJOR}.{MINOR}.{PATCH}`:
+
+- MAJOR: incompatible changes.
+- MINOR: new features.
+- PATCH: fixes.
+
 # Markdown
 
 **Always load** skill `writing-style-markdown` before writing or editing any `.md` file,
