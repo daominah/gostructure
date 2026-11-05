@@ -22,6 +22,25 @@ if err != nil {
 This ensures error wrapping with context about which operation caused the error.
 Reading the log should be enough to know which line of code triggered the error.
 
+## Function and Method Naming
+
+**General rule for naming a function or method: start with a verb**,
+so the call reads as an action.
+
+A function or method that computes a `bool`, returned alone or with other values,
+starts with `Check`. Examples:
+
+- `MyStruct.CheckIsExpired(now) bool` computes whether it expired,
+  and the caller may store the result in a field `MyStruct.IsExpired`.
+- `CheckIsUniqueUnit(unit) (Civilization, bool)` returns whether the unit is unique,
+  and if so, the civilization that owns it.
+
+Exceptions to the general rule, following conventions of the Go standard library:
+
+- A constructor may keep Go's `NewSomething` form.
+- A plain getter of an unexported field may be the bare noun (`S.Name()`) that returns `s.name`,
+  including a bool field (`S.IsActive()` returns `s.isActive`).
+
 ## Bool Naming
 
 Prefix bool variables and fields with `Is` or `is`.

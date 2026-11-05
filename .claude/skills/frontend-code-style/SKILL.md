@@ -67,7 +67,7 @@ Good:
 ```js
 let result = []
 for (let i = 0; i < items.length; i++) {
-	if (items[i].active) {
+	if (items[i].isActive) {
 		result.push(items[i].name)
 	}
 }
@@ -76,7 +76,7 @@ for (let i = 0; i < items.length; i++) {
 Avoid:
 
 ```js
-let result = items.filter(x => x.active).map(x => x.name)
+let result = items.filter(x => x.isActive).map(x => x.name)
 ```
 
 ### Declare Variables with `let`
@@ -124,6 +124,20 @@ Avoid (raw string inline):
 ```js
 let card = {type: "Monster", name: "Blue-Eyes"}
 ```
+
+### Naming
+
+**General rule for naming a function: start with a verb**,
+so the call reads as an action: `fetchUser`, `renderUser`, `showError`.
+
+A function that computes a boolean starts with `check`.
+Example: `checkIsExpired(now)` computes whether it expired,
+and the caller may store the result in a property `isExpired`.
+
+Exception to the general rule: a constructor function or a class is a noun (`Timer`),
+called with `new`.
+
+Prefix boolean variables and properties with `is`: `isActive`, `isDeleted`.
 
 ### Function Definitions
 

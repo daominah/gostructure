@@ -80,10 +80,16 @@ before doing anything related to HTML, JavaScript, or CSS.
 
 # Naming
 
-When naming variables, sections, or concepts:
+**On any writing surface**, when naming terms, concepts, sections, or variables:
 prefer short, code-style terms over verbose descriptions,
 but use full words instead of abbreviations.
 Ask for confirmation before choosing names if the context is ambiguous.
+
+In code, identifiers in any language also follow these rules:
+
+- A function or method name starts with a verb.
+- A field name is a noun.
+- A boolean field name starts with `is` or an equivalent auxiliary verb.
 
 # Code Comments
 
