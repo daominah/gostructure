@@ -13,6 +13,8 @@ set -euo pipefail
 #   - skills/*           (minus a small exclusion list of unfinished/local-only skills)
 #   - home_settings.json : its top-level keys overwrite the matching keys in
 #                          ~/.claude/settings.json; other keys in home are preserved.
+#
+# Not copy, only check and remind: ~/.claude.json key leftArrowOpensAgents
 
 # Absolute path of this script's directory, regardless of where the script is run from
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -115,6 +117,20 @@ if [[ -f "$home_settings_src" ]]; then
     if [[ "$new_content" != "$old_content" ]]; then
         printf '%s\n' "$new_content" > "$home_settings_dst"
     fi
+fi
+
+echo "----------------"
+
+# leftArrowOpensAgents is a "Global config" key that lives in ~/.claude.json,
+# the file updated by all Claude sessions, so it is fragile to automate setting the config.
+# So telling the user to flip the toggle in /config is simpler and safer.
+# Ref: https://code.claude.com/docs/en/settings-reference#leftarrowopensagents
+if ! jq -e '.leftArrowOpensAgents == false' "$HOME/.claude.json" > /dev/null 2>&1; then
+    echo "REMINDER: leftArrowOpensAgents is true or missing in ~/.claude.json."
+    echo "Default behavior: pressing the ← key opens the ANNOYING agent view and backgrounds the current session."
+    echo "To turn it off: /config > \"← opens agents\" > set to \"false\""
+else
+    echo "unchanged ~/.claude.json leftArrowOpensAgents (already false)"
 fi
 
 echo "----------------"
