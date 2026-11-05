@@ -6,8 +6,9 @@ description: Re-checks every surface a task in progress touches, from the local 
 # Refresh Working State
 
 A refresh helps the user resume a task at a glance, whether it has a ticket or not:
-what is done, what is in progress,
-what the agent carries on alone, and what waits on them to unblock.
+what is done ("Done"), what is in progress ("Doing"),
+what the agent carries on alone ("Next: I can do alone"),
+and what waits on them to unblock ("Next: needs you to unblock").
 Teammates change the surfaces in the meantime, so every refresh re-reads them.
 
 The tools named below (GitHub, Linear, Slack, ArgoCD) stand for their role:
@@ -58,7 +59,10 @@ tell whether it is our bug, a conflict with another task's change, or broken els
 
 ### Ticket status
 
-- Status, assignee (who drives the ticket forward, not necessarily the implementer), due date.
+- Status, assignee, due date.
+  The assignee may not match the owner, who drives the ticket forward:
+  the author of its implementing pull requests, backed by the ticket's history in Linear.
+  When neither tells, treat the ticket as the user's own: the user refreshes mostly their own tickets.
   The status may follow GitHub activity automatically:
   do not read a status change as someone's decision.
 - Unread notifications and feedback not yet addressed, on the ticket and its project.
@@ -114,28 +118,57 @@ Before merge, shorten the progress section to what was delivered, or remove it.
 
 Like the pull request description, a refresh focuses on its progress,
 and checks that nothing else conflicts with the latest decisions.
-Mechanical updates go ahead without asking; update the working doc first.
+On a ticket the user owns, mechanical updates go ahead without asking; update the working doc first.
 Ticking progress never needs a go; the rules below apply to changing others' text.
+Never update a ticket a teammate owns: list what lags behind under "needs you to unblock".
 Follow the project's own rules for its style and content.
 
-Take care with text the user did not write (check the creator field in Linear):
+Take care with text the user did not write (check the creator field in Linear).
+These changes need the user's go, but never stop the refresh to ask:
+leave the text as it is and list the change under "needs you to unblock".
 
-- **A teammate's ticket:** keep their business purpose verbatim, credited to them.
-  Before the first rewrite, show the user the new description and wait for their go.
-- **Someone else edited it since our last write:** ask the user before changing their text.
+- **A ticket a teammate created and the user now owns** (check the creator field;
+  the assignee may not match the owner): keep their business purpose verbatim, credited to them.
+  Before each rewrite, list "Draft a new description for {ticket}?" under "needs you to unblock".
+  After the user's go, write the draft in the local working doc,
+  and update the ticket only once the user approves the draft.
+- **Someone else edited it since our last write:** do not change their text.
   Read the description right before writing to tell.
 
 ## Report
 
-Report, then stop: the user reads it before anything else runs.
-Only the mechanical updates to the local working doc and the descriptions run before the report.
+Before the report, the only writes are the mechanical updates to the local working doc and the descriptions.
+
+Then report, and pause for 60 seconds or until the user replies.
+
+To pause, start a background `sleep 60` right after the report and end the turn without writing anything more.
+With no "I can do alone" step, skip the closing line and the timer: the report ends the turn.
+
+When the timer fires:
+
+- **The user has not replied:** go on with the "I can do alone" steps.
+- **The user replied in the meantime:** ignore the timer.
+  The reply already replaced the "I can do alone" steps, even when it is about something else:
+  the user asks for them explicitly when wanted.
+
+One pause per refresh, so the agent never loops on its own:
+
+- The refresh report is the only one that ends with the closing line and the timer.
+- When the "I can do alone" steps are done or one hits a blocker,
+  report again with the same template, without the closing line and the timer, and end the turn.
+- New "I can do alone" steps in that report are only listed:
+  they run when the user asks, with a direct go or a new refresh.
+
+Walk the "needs you to unblock" items one by one only when the user actively asks for a walk, never on your own.
+
+In the template, leave out any section with no item.
 
 ```markdown
 **Done**
 
 - {high-level summary of what the task has achieved since it started}
 
-{only when something is in progress:} **Doing**
+**Doing**
 
 - {what is in progress now, by whom: the agent or a subagent still implementing, a CI run, a pending review, a deploy rolling out}
 
@@ -152,5 +185,37 @@ Only the mechanical updates to the local working doc and the descriptions run be
 - {only when a ticket exists:} {full URL of the ticket}: {status, assignee}
 - {full URL of each pull request}: {draft or ready, review state, CI}
 
-Shall I go on with my part?
+{only when "Next: I can do alone" has steps:}
+I will go on with the part I can do alone in 60 seconds unless you reply.
+
+{only when a question the agent asked before the refresh is still unanswered:}
+Still open from before: {the question in full, so the user does not scroll up}
 ```
+
+An "I can do alone" step is one of these actions, and nothing else:
+
+- Edit code and tests in our clones, and commit locally:
+  stage files by name, never the local working doc.
+- Merge remote main into our branch; a merge conflict goes under "needs you to unblock".
+  Never rebase: the user asks for a rebase explicitly.
+- Update the local working doc.
+- Run tests, builds, and local end-to-end runs; start or restart our local services.
+- Investigate a failing CI, and re-run a failed CI job.
+- Push our pull request branch, never with force.
+- Restructure our own pull request description, mark it ready for review, and request reviewers.
+- For review feedback the user already decided on in chat:
+  fix it in the code, or reply to the comment with the agreed reason for skipping it.
+- On a ticket the user owns, never one a teammate owns:
+  - Rewrite its description, if the user also created it.
+  - Move its status.
+  - Once every point of the reviewer's feedback is fixed or skipped as decided,
+    comment on it to ask the reviewer for the next review round.
+    No other ticket comment.
+- Draft a Slack message, without sending it.
+
+Any other step, such as acting on review feedback the user has not decided on,
+goes under "needs you to unblock".
+
+Going on never answers a question the agent asked before the refresh:
+the report ends on that question, and it stays open until the user answers it.
+A step that depends on its answer is not an "I can do alone" step.
