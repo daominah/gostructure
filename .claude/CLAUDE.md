@@ -14,6 +14,17 @@
   But do not over-expand: a short form that you have seen the code, the data,
   or the team's docs and tickets use as the name of a thing
   (an enum value like `NB`, a service like `IdP`) is a name, not an abbreviation: keep it as is.
+- Write references self-contained, on any writing surface:
+  never cite a ticket, organization, project, decision, list item, counted group,
+  or a label invented in the session by its bare id or label.
+  Say the substance in words, and add the id only when the reader needs it to find the thing:
+  "ENG-145, cap webhook retries" or "Alice Business Company (org 62)",
+  never "ENG-145", "org 62", "decision 2" or "the twelve columns" alone.
+- Default to the concept level, on any writing surface:
+  what changes, why, what the reader sees or must do.
+  Avoid low-level detail (a function, field or struct name, a code default, a file location):
+  add it ONLY when the reader needs it:
+  a bug sits there, a change is made there, a decision depends on it, or the reader asked for it.
 
 # Git Commit
 
