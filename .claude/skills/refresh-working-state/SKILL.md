@@ -13,6 +13,7 @@ Teammates change the surfaces in the meantime, so every refresh re-reads them.
 
 The tools named below (GitHub, Linear, Slack, ArgoCD) stand for their role:
 apply the same checks to any equivalent tool the project uses.
+Likewise, "main" stands for the default branch, which some older repositories call "master".
 
 ## Surfaces
 
@@ -37,15 +38,22 @@ tell whether it is our bug, a conflict with another task's change, or broken els
 
 ### Catching up with remote main
 
-- Pull requests merged to main that our branches lack,
-  and what they change that touches our files or our environment.
-  When one may conflict with our logic and the way to resolve it is unsure or a trade-off,
-  report it under "needs you to unblock".
+- **Keep our branches up to date with remote main, without asking,**
+  even when the pull request is already approved: a branch behind main can block its merge.
+  Every refresh, fetch remote main first (the local copy of main can be outdated),
+  then merge it into each branch behind it, rerun the tests and push.
+- Check what the newly merged pull requests change in our files or our environment.
+- When a merge conflict or a clash with our logic has no sure resolution (unsure or a trade-off),
+  report it under "needs you to unblock"; for a merge conflict, leave the branch as it was.
 - Database migrations: our migration number against the highest on main.
 
 ### Pull request status and CI
 
 - State, draft or ready, requested reviewers, review verdicts, feedback not yet addressed.
+- **Mergeable now, by GitHub's own verdict:**
+  check the review decision and the merge state of the pull request;
+  an approval alone does not ensure it can be merged.
+  When it is blocked, report what is needed to unblock it.
 - CI per pull request: green, red, running.
   For red, read the failing log and check whether the same test fails on main
   or on a teammate's branch; if it does, it is not ours.
@@ -137,7 +145,8 @@ leave the text as it is and list the change under "needs you to unblock".
 
 ## Report
 
-Before the report, the only writes are the mechanical updates to the local working doc and the descriptions.
+Before the report, the only writes are the catch-up with remote main
+and the mechanical updates to the local working doc and the descriptions.
 
 Then report, and pause for 60 seconds or until the user replies.
 
@@ -196,7 +205,8 @@ An "I can do alone" step is one of these actions, and nothing else:
 
 - Edit code and tests in our clones, and commit locally:
   stage files by name, never the local working doc.
-- Merge remote main into our branch; a merge conflict goes under "needs you to unblock".
+- Merge remote main into our branch (already done during the refresh, see "Catching up with remote main");
+  a conflict whose resolution is unsure goes under "needs you to unblock".
   Never rebase: the user asks for a rebase explicitly.
 - Update the local working doc.
 - Run tests, builds, and local end-to-end runs; start or restart our local services.
