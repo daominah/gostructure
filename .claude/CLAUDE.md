@@ -135,9 +135,16 @@ and any bare Slack URL pasted without further instruction.
 
 # Session Hygiene
 
-When a task appears complete (commit done, PR created, investigation answered),
-or when the user asks a question that seems unrelated to the current topic,
-suggest starting a new session for the next topic.
+Suggest starting a new session when the problem this session works on is fully settled:
+nothing is left to do, and nothing is being waited on.
+
+A finished step is not a finished problem.
+A commit, an opened pull request, or a posted answer may still have work behind it:
+a review to wait for, a merge, a deploy, a ticket to close.
+While any of that remains, say what is still open instead of suggesting a new session.
+
+Also suggest a new session when the user asks a question
+that seems unrelated to the current topic.
 
 # Off-Topic Messages
 
