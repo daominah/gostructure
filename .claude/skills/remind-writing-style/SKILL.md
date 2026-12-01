@@ -27,6 +27,10 @@ find the violations, fix them in place, then report what changed.
 Check every file in scope:
 
 - By default, what the agent added or edited in the current session:
+  - The agent's last reply.
+    When the user invokes this skill right after an agent reply,
+    that reply likely violates some of the writing style rules:
+    check it, and rewrite it in full when it does.
   - Markdown and documentation files, including design, plan,
     architecture-decision, spec, findings, and readme docs.
   - Comments in any touched file: source code, but also config and scripts
@@ -61,6 +65,7 @@ From `CLAUDE.md` "Writing Style":
   rephrase or use colons instead.
   Compound words are allowed: "real-time", "back-end".
 - Use standard straight quotes (`'` and `"`) instead of curly quotes.
+- Write placeholders with curly braces: `{id}`.
 - When a long text packs several points into one line or one paragraph,
   split them into a list, on any writing surface.
   Same rule as "No Dense Paragraphs" below, in more detail but only for Markdown.
@@ -72,13 +77,29 @@ From `CLAUDE.md` "Writing Style":
   But do not over-expand: a short form that you have seen the code, the data,
   or the team's docs and tickets use as the name of a thing
   (an enum value like `NB`, a service like `IdP`) is a name, not an abbreviation: keep it as is.
+- Write references self-contained, on any writing surface:
+  never cite a ticket, organization, project, decision, list item, counted group,
+  or a label invented in the session by its bare id or label.
+  Say the substance in words, and add the id only when the reader needs it to find the thing:
+  "ENG-145, cap webhook retries" or "Alice Business Company (org 62)",
+  never "ENG-145", "org 62", "decision 2" or "the twelve columns" alone.
+- Default to the concept level, on any writing surface:
+  what changes, why, what the reader sees or must do.
+  Avoid low-level detail (a function, field or struct name, a code default, a file location):
+  add it ONLY when the reader needs it:
+  a bug sits there, a change is made there, a decision depends on it, or the reader asked for it.
 
 From `CLAUDE.md` "Naming":
 
-When naming variables, sections, or concepts:
+**On any writing surface**, when naming terms, concepts, sections, or variables:
 prefer short, code-style terms over verbose descriptions,
 but use full words instead of abbreviations.
 Ask for confirmation before choosing names if the context is ambiguous.
+
+From `CLAUDE.md` "Code and Pull Request Citations":
+
+Refer to a pull request as `{repo}/pull/{number}` (the GitHub URL path without the owner),
+not `{repo} #{number}`, on any writing surface.
 
 ## Rules for comments (code, config, scripts)
 
@@ -240,3 +261,5 @@ For placeholders, use curly braces: `{id}`, `{src}`.
 For comparisons, use Unicode operators directly: `≤`, `≥`, `≠`.
 For strict `<` or `>`, spell out as "greater than" or "less than".
 Use `<br>` instead of `<br/>` inside notes.
+In `flowchart` node labels, double-quote any label containing punctuation:
+`A["text with: colons; semicolons"]`.
