@@ -2,7 +2,7 @@
 # Status line script for Claude Code.
 # Wired up in ~/.claude/settings.json under the "statusLine" key:
 #   { "statusLine": { "type": "command", "command": "bash ~/.claude/statusline-command.sh" } }
-# Output format: "Opus 4.7, 240k/1000k ctx, repo-name[branch]"
+# Output format: "Opus 5.5, 90k/400k ctx, repo-name[branch]"
 
 # Read stdin (the JSON payload Claude Code pipes in on every status line refresh:
 # model, cwd, session_id, context_window, ...) into $input
@@ -23,7 +23,31 @@ if command -v cygpath >/dev/null 2>&1 && [[ "$cwd" == [A-Za-z]:* ]]; then
   cwd=$(cygpath -u "$cwd" 2>/dev/null) || true
 fi
 
-if [ -n "$ctx_size" ]; then
+# Tokens in the prompt of the last request: what /context counts as used.
+used_tokens=$(echo "$input" | jq -r '
+  .context_window.current_usage
+  | if . == null then empty
+    else (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)
+    end')
+
+if [ -n "$used_tokens" ] && [ -n "$used_pct" ]; then
+  # Do not trust context_window_size:
+  # Claude Code may report the model's maximum (1M for Opus 5.5)
+  # while the session's real window is smaller (400k),
+  # and used_percentage is measured against the real window.
+  # So derive the size from used tokens and percentage, rounded to 100k.
+  # The percentage arrives as a whole number, off by up to 0.5,
+  # so the true size lies between the estimates for pct + 0.5 and pct - 0.5.
+  # Show the size only when both ends round to the same 100k,
+  # otherwise (low usage, especially on large windows) show the percentage.
+  ctx=$(jq -rn --argjson used "$used_tokens" --argjson pct "$used_pct" '
+    def roundSize(p): $used * 100 / p / 100000 | round;
+    ($used / 1000 | round) as $usedK
+    | if $pct > 0.5 and roundSize($pct + 0.5) == roundSize($pct - 0.5)
+      then "\($usedK)k/\(roundSize($pct) * 100)k"
+      else "\($usedK)k (\($pct | round)%)"
+      end')
+elif [ -n "$ctx_size" ]; then
   size_k=$(( ctx_size / 1000 ))
   if [ -n "$used_pct" ]; then
     used_k=$(( used_pct * size_k / 100 ))
