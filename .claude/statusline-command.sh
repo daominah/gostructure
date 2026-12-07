@@ -9,9 +9,10 @@
 input=$(cat)
 
 # Strip any " (...)" suffix from model name, e.g. "Opus 4.7 (1M context)" -> "Opus 4.7".
-model=$(echo "$input" | jq -r '.model.display_name // .model.id // "unknown"' | sed -E 's/ *\([^)]*\)//g')
+# The stripped size ("1M") is reused below for a fresh long-context session.
+model_full=$(echo "$input" | jq -r '.model.display_name // .model.id // "unknown"')
+model=$(echo "$model_full" | sed -E 's/ *\([^)]*\)//g')
 used_pct=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
-ctx_size=$(echo "$input" | jq -r '.context_window.context_window_size // empty')
 cwd=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // empty')
 session_id=$(echo "$input" | jq -r '.session_id // empty')
 # Resolve relative cwd (Claude Code on Windows sends ".") to absolute path
@@ -47,18 +48,43 @@ if [ -n "$used_tokens" ] && [ -n "$used_pct" ]; then
       then "\($usedK)k/\(roundSize($pct) * 100)k"
       else "\($usedK)k (\($pct | round)%)"
       end')
-elif [ -n "$ctx_size" ]; then
-  size_k=$(( ctx_size / 1000 ))
-  if [ -n "$used_pct" ]; then
-    used_k=$(( used_pct * size_k / 100 ))
-    ctx="${used_k}k/${size_k}k"
-  else
-    # Fresh session: Claude Code hasn't reported usage yet.
-    # Show "?" rather than fake-0 (the auto-loaded baseline is non-zero).
-    ctx="?/${size_k}k"
-  fi
+elif [ -n "$used_pct" ]; then
+  ctx="${used_pct}%"
 else
-  ctx="-"
+  # Fresh session: no usage reported yet, so the size cannot be derived.
+  # Show "?" for used rather than fake-0 (the auto-loaded baseline is non-zero).
+  default_window_cap=400000 # cap of every current model as of December 2026: adjust by hand
+  model_id=$(echo "$input" | jq -r '.model.id // empty')
+  if [[ "$model_id" == *"["* ]]; then
+    # Long-context model id like "claude-opus-5-5[1m]":
+    # take the size from the display name suffix trimmed above,
+    # e.g. display name "Opus 5.5 (1M context)" shows as "Opus 5.5, ?/1000k ctx".
+    ctx="?"
+    if [[ "$model_full" =~ \(([0-9]+)([KkMm])[^\)]*\) ]]; then
+      size_k=${BASH_REMATCH[1]}
+      case "${BASH_REMATCH[2]}" in
+        M|m) size_k=$(( size_k * 1000 )) ;;
+      esac
+      ctx="?/${size_k}k"
+    fi
+  else
+    # Per-model cap that Anthropic pushes as a feature flag,
+    # cached by Claude Code in ~/.claude.json, shaped like
+    #   "tengu_glimmering_blanket": { "windows": { "claude-opus-5-5": 400000, ... }, ... }
+    # The name means nothing: "tengu" prefixes every Claude Code flag,
+    # "glimmering_blanket" is a random code name.
+    # Undocumented, so it may vanish: then use default_window_cap.
+    window_cap=""
+    if [ -n "$model_id" ] && [ -r "$HOME/.claude.json" ]; then
+      window_cap=$(jq -r --arg id "$model_id" \
+        '.cachedGrowthBookFeatures.tengu_glimmering_blanket.windows[$id] // empty' \
+        "$HOME/.claude.json" 2>/dev/null)
+    fi
+    if ! [[ "$window_cap" =~ ^[0-9]+$ ]]; then
+      window_cap=$default_window_cap
+    fi
+    ctx="?/$(( window_cap / 1000 ))k"
+  fi
 fi
 
 # Find the nearest ancestor of start_dir that contains any of the given markers.
