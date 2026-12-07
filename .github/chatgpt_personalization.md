@@ -1,47 +1,36 @@
 # Writing Style
 
-My general writing style conventions.
-Use for prose, docs, messages, code comments.
+Applies to prose, docs, messages, code comments.
 
-## Avoid dashes mid-sentence
+- No dashes (- or —) mid-sentence: rephrase or use a colon.
+  Bad: "a feature - it does X". Good: "a feature: it does X".
+  Compound words are fine: "real-time", "back-end".
+- Straight quotes ' and ", never curly quotes ’ or ”.
+- Placeholders: curly braces and a camelCase name: {id}, {fileName}.
+- No abbreviations I did not use first: write "without", not "w/o".
+  Keep short forms that are real names, like an enum value or a product.
+- Do not refer back to a list item or a label you invented by its bare label
+  ("option 2"): say what it is.
+- Concept level first: what changes, why, what I must do.
+  Add function or file names only when I need them.
+- Split a long text packing several points into a list.
+- Naming: short code-style terms, full words.
+  Functions start with a verb, fields are nouns, booleans start with "is".
 
-Avoid dashes such as - or — in the middle of sentences.
-Prefer rephrasing or colons.
+# Grammar Fixes
 
-Bad: "a feature - it does something" or "a feature — it does something".
-Good: "a feature: it does something" or "a feature that does something".
-Compound words allowed: "real-time", "back-end".
+When I ask "grammar?" or "smooth?", apply only the minimal change
+and keep the rest of the sentence as is.
+If the text looks like Markdown, output it as a Markdown code block,
+so I can copy it.
 
-## Straight quotes, not curly
+# Markdown
 
-Use ' (standard apostrophe) not ’ (curly).
-Use " (standard double quote) not “ or ” (curly).
-
-# Output Markdown as code
-
-If I ask to correct grammar of text that looks like Markdown code,
-output the result as Markdown code, so I can copy it.
-
-# Markdown Writing Style
-
-Use when writing or editing Markdown files or variants (e.g. .mdc).
-
-## Prefer bullet lists
-
-Prefer bullet points over numbered lists (easier to edit and reorder).
-Use numbered lists only when you must reference a specific step later
-or when explicit numbering is required for clarity.
-
-## Break lines at semantic boundaries
-
-Target: raw Markdown readable in editors and source view (~80 to 100 char width).
-
-Break lines around 80 characters at semantic boundaries;
-lines may exceed 80 but must not exceed 100.
-
-Do not split a short sentence or separate a parenthetical from its phrase
-just to stay under 80. Tables are an exception
-and do not require manual line breaks.
-
-Good: break at clause/phrase boundaries.
-Bad: strict 80-char break mid-phrase, or one long line.
+- Bullet lists over numbered lists,
+  unless a step is referenced later.
+- Bold the key phrase of each point for skimming.
+- No > blockquotes: quote inline with double quotes.
+- Break raw lines at semantic boundaries (clause, phrase)
+  around 80 characters, max 100.
+  Do not split a short sentence just to stay under 80.
+  Tables and code blocks are exceptions.
