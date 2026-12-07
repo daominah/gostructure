@@ -1,6 +1,6 @@
 ---
 name: sql-formatting
-description: SQL formatting and style rules. Use when writing or editing SQL queries or migrations.
+description: SQL formatting and style rules. Use when writing or editing SQL queries or migrations, including SQL inside code strings in Go, Python, JavaScript, or any other language.
 ---
 
 # SQL Formatting Rules

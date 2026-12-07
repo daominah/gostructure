@@ -129,7 +129,29 @@ so the author has one choice to revisit instead of many separate defects.
 ### Security Considerations
 
 - Check for hardcoded secrets, credentials, or real customer data in the code.
-- Check that user inputs are sanitized before use in queries,
+- SQL: every value reaches the query as a bound parameter
+  (`$1` in Postgres, `?` in MySQL and SQLite, etc.),
+  never as part of the query string.
+  Flag any query, or any SQL fragment returned for a query elsewhere,
+  built with string formatting or concatenation as a Blocker,
+  unless a comment next to it explains why a bound parameter is not used,
+  and each inserted piece belongs to one of these two groups:
+  - A piece SQL cannot take as a bound parameter, chosen from an allowed list,
+    never copied from the input: a column name for sorting, a sort direction.
+  - Constant SQL fragments only, with the values still bound:
+    an optional filter `AND status = $3`, generated placeholders `IN ($1, $2, $3)`.
+    When the input picks which pieces are added,
+    check that every combination still limits the rows to what the caller may see.
+
+  With such a comment, still check that the reason is true in the code.
+  If the repository's CI requires a format for this comment, the comment follows it;
+  otherwise a normal code comment is enough.
+  Nothing else is an exception, including values from an internal service
+  or from our own database: their text can hold a quote too.
+  A query split across functions that return SQL fragments is hard to read:
+  check whether the query truly changes at run time;
+  if not, suggest one whole query in the function that runs it, as a Suggestion.
+- Check that user inputs are validated or escaped before use in
   file paths, shell commands, and rendered output.
 - Check if the change exposes sensitive data in API responses or error messages.
 

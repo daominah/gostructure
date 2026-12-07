@@ -80,6 +80,62 @@ const (
 )
 ```
 
+## SQL: Plain Queries, No ORM
+
+Write each query in plain SQL, and **pass every value as a bound parameter**
+(`$1` in Postgres, `?` in MySQL and SQLite, etc.).
+**Never build a query, or any part of it, with Go string formatting or concatenation**:
+that code is open to SQL injection, especially from client input in a request.
+A value with a quote ends the SQL string, and the rest of the value runs as SQL.
+
+The only exceptions are these two groups:
+
+- A piece SQL cannot take as a bound parameter, chosen from an allowed list,
+  never copied from the input: a column name for sorting, a sort direction.
+- Constant SQL fragments only, with the values still bound:
+  an optional filter `AND status = $3`, generated placeholders `IN ($1, $2, $3)`.
+  When the input picks which pieces are added,
+  every combination must still limit the rows to what the caller may see.
+
+**Write a comment next to such code** explaining why a bound parameter is not used.
+If the repository's CI requires a format for this comment, follow it;
+otherwise a normal code comment is enough.
+**Nothing else is an exception**, including values from an internal service
+or from our own database: their text can hold a quote too.
+
+Lay out the query following skill `sql-formatting`.
+
+**Run queries through the standard `database/sql` package only**,
+with the database driver behind it.
+**Avoid ORMs, query builders, and helper layers over `database/sql`**
+(struct scanning, named placeholders),
+**even when the existing code around the change uses one**:
+new and changed queries are plain SQL through `database/sql`.
+If the codebase hands you a session or transaction object from such a library,
+call its raw query methods with a plain SQL query instead of its builder methods.
+
+Why:
+
+- **Everyone can understand and maintain plain SQL**:
+  any developer, data analyst or support engineer knows it,
+  while a library's method chains must be learned first.
+  The reader sees the exact query that runs,
+  so it is easy to test in any SQL client and to tune its performance from the query plan.
+- **The main reason to choose an ORM no longer holds**:
+  it saved repeating boilerplate by hand (column lists, placeholders, row scanning),
+  and AI now writes that boilerplate in seconds.
+
+**Keep each query whole in the function that runs it**:
+one function, one complete query that reads top to bottom.
+Do not split a query into helper functions that return SQL fragments
+(a filter from one package, a join from another):
+the reader has to put the query together in their head,
+and an injection hides in the helper, away from the query.
+**Build fragments only when the query truly changes at run time**
+(an optional filter, a sort column chosen by the caller),
+and assemble them in the same function, next to the query.
+When two queries share most of their text, prefer two whole queries over shared fragments.
+
 ## JSON Struct Tags
 
 The default Go field name (PascalCase) is fine.
