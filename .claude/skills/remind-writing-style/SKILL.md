@@ -65,7 +65,7 @@ From `CLAUDE.md` "Writing Style":
   rephrase or use colons instead.
   Compound words are allowed: "real-time", "back-end".
 - Use standard straight quotes (`'` and `"`) instead of curly quotes.
-- Write placeholders with curly braces: `{id}`.
+- Write placeholders with curly braces and a camelCase name: `{id}`, `{fileName}`.
 - When a long text packs several points into one line or one paragraph,
   split them into a list, on any writing surface.
   Same rule as "No Dense Paragraphs" below, in more detail but only for Markdown.
