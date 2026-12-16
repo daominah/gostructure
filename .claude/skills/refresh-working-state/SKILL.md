@@ -171,6 +171,9 @@ One pause per refresh, so the agent never loops on its own:
 Walk the "needs you to unblock" items one by one only when the user actively asks for a walk, never on your own.
 
 In the template, leave out any section with no item.
+Do not repeat under "Next" anything already listed under "Doing".
+When the user and the agent do an activity together,
+its remaining steps wait for the user to continue it: never go on with them alone.
 
 ```markdown
 **Done**
@@ -179,7 +182,7 @@ In the template, leave out any section with no item.
 
 **Doing**
 
-- {what is in progress now, by whom: the agent or a subagent still implementing, a CI run, a pending review, a deploy rolling out}
+- {anything started and not finished, by whom, the main activity first, e.g. a step the user and the agent do together (with the step reached), the agent or a subagent still implementing, a CI run, a pending review, a deploy rolling out}
 
 **Next: I can do alone**
 
