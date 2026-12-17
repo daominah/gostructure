@@ -236,13 +236,32 @@ Some common plugins:
 | typescript-lsp       | Passive | JavaScript/TypeScript language server for code intelligence.                        |
 | frontend-design      | Skill   | Creates distinctive, production-grade frontend interfaces with high design quality. |
 
-Export installed plugins as a reinstall script:
+The language server plugins only tell Claude Code how to start a server.
+The server programs are a separate install, done by `.claude/install_plugins_dependencies.sh`:
+
+| Plugin         | Program it needs             | Requires |
+|----------------|------------------------------|----------|
+| gopls-lsp      | `gopls`                      | Go       |
+| pyright-lsp    | `pyright-langserver`         | Node.js  |
+| typescript-lsp | `typescript-language-server` | Node.js  |
+
+- **A missing program is installed.**
+  An existing one is never changed: the script only suggests the update command.
+- **Go and Node.js are not installed for you**: the script says when one is missing or too old.
+- **TypeScript stays at version 6**,
+  because `typescript-language-server` (tested with 6.1.0) fails to start with version 7.
+- **It asks for your password** (`sudo`) only when the global npm directory belongs to root.
+- **Restart Claude Code** after installing.
+
+Export installed plugins as a reinstall script, which also installs the programs above:
 
 ```bash
 # run the following commands from the root of this repo
 PLUGINS=$(jq -r '.plugins | keys[]' ~/.claude/plugins/installed_plugins.json)
-echo "# Auto-generated with the script in ai_common_settings.md" > .claude/install_plugins.sh
+echo '#!/bin/bash' > .claude/install_plugins.sh
+echo "# Auto-generated with the script in ai_common_settings.md" >> .claude/install_plugins.sh
 echo "$PLUGINS" | sed 's/^/claude plugin install /' >> .claude/install_plugins.sh
+echo 'bash "$(dirname "$0")/install_plugins_dependencies.sh"' >> .claude/install_plugins.sh
 ```
 
 Update all installed plugins to latest:
